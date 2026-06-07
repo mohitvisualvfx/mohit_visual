@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mohit Visuals | High-Fidelity 3D Artist</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+    <style>
+        :root {
+            --bg-deep: #050503;
+            --bg-card: #0A0A08;
+            --accent-glow: #D4AF37; /* Premium Metallic Gold */
+            --accent-amber: #FFBF00; /* Warm Amber Highlights */
+            --text-main: #FBF9F4;
+            --text-muted: #A39E93;
+            --input-bg: #100F0C;
+            --mouse-x: 50%;
+            --mouse-y: 50%;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Disabling standard system pointers to deploy the custom cursor */
+        html, body, a, button, select, input, textarea, .media-container, .master-arrow {
+            cursor: none !important;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Custom 3D Space Orbit Cursor Element Nodes */
+        #custom-cursor-pointer {
+            position: fixed;
+            width: 0;
+            height: 0;
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            border-bottom: 14px solid var(--accent-glow);
+            transform: rotate(-35deg);
+            pointer-events: none;
+            z-index: 99999;
+            backface-visibility: hidden;
+        }
+
+        #custom-cursor-orbit {
+            position: fixed;
+            width: 24px;
+            height: 10px;
+            border: 1px solid rgba(213, 175, 55, 0.4);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 99998;
+            transform: translate(-30%, -10%) rotateX(65deg) rotateY(15deg);
+            animation: spaceOrbitSpin 1.8s linear infinite;
+        }
+
+        #custom-cursor-planet {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--accent-amber);
+            border-radius: 50%;
+            box-shadow: 0 0 6px var(--accent-amber);
+            top: -2px;
+            left: 50%;
+        }
+
+        @keyframes spaceOrbitSpin {
+            0% { transform: translate(-30%, -10%) rotateX(65deg) rotateY(15deg) rotate(0deg); }
+            100% { transform: translate(-30%, -10%) rotateX(65deg) rotateY(15deg) rotate(360deg); }
+        }
+
+        /* Cosmic Space Field Canvas Plane */
+        #space-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Dynamic Cursor Spotlight Glow Map */
+        .mouse-spotlight {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: radial-gradient(circle 500px at var(--mouse-x) var(--mouse-y), rgba(212, 175, 55, 0.05) 0%, transparent 80%);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Top Navigation Block */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.6rem 8%;
+            position: fixed;
+            width: 100%;
+            z-index: 100;
+            top: 0;
+            background: rgba(5,5,3,0.75);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid rgba(212,175,55,0.06);
+            transition: background 0.3s ease;
+        }
+
+        .logo {
+            font-size: 1.1rem;
+            font-weight: 900;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            background: linear-gradient(45deg, #FFF, var(--accent-glow));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+            list-style: none;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent-glow);
+        }
+
+        .btn-reel-nav {
+            border: 1px solid var(--accent-glow);
+            padding: 0.5rem 1.2rem;
+            border-radius: 4px;
+            color: var(--accent-glow) !important;
+            background: rgba(212, 175, 55, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .btn-reel-nav:hover {
+            background: var(--accent-glow);
+            color: var(--bg-deep) !important;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
+        }
+
+        /* Hero Container */
+        header {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 10rem 8% 4rem 8%;
+            position: relative;
+            z-index: 2;
+            text-align: center;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            margin-bottom: 3.5rem;
+        }
+
+        h1 {
+            font-size: 3.8rem;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            letter-spacing: -1.5px;
+        }
+
+        h1 span {
+            background: linear-gradient(to right, #FFF, var(--accent-glow));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin-bottom: 2.5rem;
+            line-height: 1.7;
+        }
+
+        .cta-group {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: var(--accent-glow);
+            color: var(--bg-deep);
+            padding: 0.9rem 2.2rem;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(212, 175, 55, 0.25);
+        }
+
+        .btn-secondary {
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            color: var(--text-main);
+            padding: 0.9rem 2.2rem;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: background 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(212, 175, 55, 0.04);
+        }
+
+        .hero-render-frame {
+            position: relative;
+            width: 100%;
+            max-width: 1050px;
+            height: 55vh;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(212, 175, 55, 0.15);
+            box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.9);
+            background: #000000;
+            margin: 0 auto;
+        }
+
+        .hero-render-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: contrast(1.1) brightness(0.65) saturate(0.8);
+            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .hero-render-frame:hover img {
+            filter: contrast(1.05) brightness(1) saturate(1);
+            transform: scale(1.01);
+        }
+
+        /* Main Section Setups */
+        main {
+            padding: 0 8%;
+            position: relative;
+            z-index: 2;
+        }
+
+        section {
+            padding: 6rem 0;
+            border-top: 1px solid rgba(212, 175, 55, 0.05);
+        }
+
+        .section-header {
+            margin-bottom: 2.5rem;
+        }
+
+        .section-tag {
+            color: var(--accent-glow);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-weight: 700;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .section-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        /* Showcase Video Container Layout Updates */
+        .showcase-video-wrapper {
+            width: 100%;
+            background: var(--bg-card);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(212, 175, 55, 0.05);
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.5);
+        }
+
+        .media-container {
+            width: 100%;
+            aspect-ratio: 21/9;
+            background: #010203;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .media-container img {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.4;
+            transition: transform 0.5s ease, opacity 0.5s ease;
+        }
+
+        .media-container iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 5;
+        }
+
+        /* Play icon wrapper and arrow element properties */
+        .play-btn-pulse {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 3;
+            width: 85px;
+            height: 85px;
+            background: rgba(5, 6, 8, 0.9);
+            border: 1px solid var(--accent-glow);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--accent-glow);
+            box-shadow: 0 0 25px rgba(212, 175, 55, 0.15);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .media-container:hover .play-btn-pulse {
+            transform: translate(-50%, -50%) scale(1.08);
+            background: var(--accent-glow);
+            color: var(--bg-deep);
+            box-shadow: 0 0 35px rgba(212, 175, 55, 0.4);
+        }
+
+        .showcase-desc-area {
+            padding: 3rem;
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 3rem;
+        }
+
+        .showcase-meta h4 { font-size: 1.3rem; margin-bottom: 0.25rem; }
+        .showcase-meta span { color: var(--text-muted); font-size: 0.85rem; }
+        .showcase-text-content { color: var(--text-muted); font-size: 1.05rem; line-height: 1.7; }
+
+        /* Master Carousels Setup */
+        .master-carousel-container {
+            position: relative;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .master-carousel-viewport {
+            width: 100%;
+            overflow: hidden;
+            border-radius: 14px;
+            border: 1px solid rgba(212, 175, 55, 0.05);
+            background: var(--bg-card);
+        }
+
+        .master-carousel-track {
+            display: flex;
+            width: 100%;
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: transform;
+        }
+
+        /* Grand Master Card Module Wrapper */
+        .master-slide-card {
+            min-width: 100%;
+            width: 100%;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-card);
+        }
+
+        /* Image Display Core utilizing crop protection rules */
+        .master-image-viewport {
+            width: 100%;
+            height: 480px;
+            background: #050504;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.03);
+        }
+
+        .master-image-viewport img.base-render {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain !important; /* Total crop safeguarding loop active */
+            opacity: 1;
+            z-index: 2;
+            transition: transform 0.5s ease;
+        }
+
+        /* 🔧 RE-ENGINEERED: Fixed Wireframe Overlay Matrix System */
+        .master-image-viewport .topo-mesh-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 3;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+            opacity: 0.22; /* 20% Base continuous overlay opacity */
+            pointer-events: none;
+            mix-blend-mode: screen;
+            background: transparent; /* Removed dark color fills blocking underlying image data visibility */
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .master-image-viewport .topo-mesh-overlay img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain !important;
+            filter: sepia(1) saturate(6) hue-rotate(12deg) brightness(1) contrast(1.2) drop-shadow(0 0 4px rgba(212, 175, 55, 0.5));
+        }
+
+        /* Hover Actions: Drops wireframe mesh completely to reveal 100% clean shaded render info */
+        .master-slide-card:hover .topo-mesh-overlay { 
+            opacity: 0 !important; 
+            transform: scale(1.01); 
+        }
+        .master-slide-card:hover .base-render { 
+            transform: scale(1.02); 
+        }
+
+        /* Outer Master Navigation Chevrons attached to both sides */
+        .master-arrow {
+            position: absolute;
+            top: 40%;
+            transform: translateY(-50%);
+            width: 50px;
+            height: 50px;
+            background: rgba(10, 10, 8, 0.9);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--accent-glow);
+            z-index: 10;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            user-select: none;
+        }
+
+        .master-arrow:hover {
+            background: var(--accent-glow);
+            color: var(--bg-deep);
+            border-color: var(--accent-glow);
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
+        }
+
+        .master-arrow.arrow-left { left: -70px; }
+        .master-arrow.arrow-right { right: -70px; }
+
+        /* Description Block Under Images */
+        .master-description-deck {
+            padding: 2.5rem 3rem;
+            background: linear-gradient(to bottom, var(--bg-card), #070705);
+            border-bottom-left-radius: 14px;
+            border-bottom-right-radius: 14px;
+        }
+
+        .master-description-deck h3 {
+            font-size: 1.4rem;
+            margin-bottom: 0.6rem;
+            letter-spacing: -0.3px;
+            color: #FFF;
+        }
+
+        .master-description-deck p {
+            color: var(--text-muted);
+            font-size: 0.98rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+            max-width: 90%;
+        }
+
+        .badge-container { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+        .tech-badge { font-size: 0.65rem; background: rgba(212, 175, 55, 0.03); padding: 0.25rem 0.75rem; border-radius: 4px; color: var(--accent-glow); border: 1px solid rgba(212, 175, 55, 0.08); text-transform: uppercase; letter-spacing: 0.5px; }
+
+        /* Software Strip */
+        .software-strip {
+            margin-top: 4rem;
+            display: flex;
+            justify-content: space-around;
+            background: linear-gradient(90deg, rgba(10,10,8,0) 0%, rgba(10,10,8,1) 50%, rgba(10,10,8,0) 100%);
+            padding: 2rem;
+            border-top: 1px solid rgba(212, 175, 55, 0.03);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.03);
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        /* Creative Contact Forms Elements */
+        .contact-section-split {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 4.5rem;
+            align-items: start;
+        }
+
+        .contact-info-panel { display: flex; flex-direction: column; gap: 2rem; }
+        .contact-brief-p { color: var(--text-muted); font-size: 1.05rem; line-height: 1.7; }
+
+        .studio-card-link {
+            background: var(--bg-card);
+            border: 1px solid rgba(212, 175, 55, 0.03);
+            border-radius: 10px;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+            text-decoration: none;
+            color: var(--text-main);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .studio-card-link:hover {
+            border-color: rgba(212, 175, 55, 0.15);
+            transform: translateX(5px);
+            background: rgba(212, 175, 55, 0.01);
+        }
+
+        .studio-icon-circle {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(212, 175, 55, 0.04);
+            border: 1px solid rgba(212, 175, 55, 0.15);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--accent-glow);
+            transition: all 0.3s ease;
+        }
+
+        .studio-card-link:hover .studio-icon-circle {
+            background: var(--accent-glow);
+            color: var(--bg-deep);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.3);
+        }
+
+        .studio-label { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; display: block; margin-bottom: 0.2rem; }
+        .studio-detail-val { font-size: 1.05rem; font-weight: 600; }
+
+        .cinematic-form-box {
+            background: linear-gradient(135deg, var(--bg-card) 0%, rgba(10, 10, 8, 0.7) 100%);
+            border: 1px solid rgba(212, 175, 55, 0.04);
+            border-radius: 12px;
+            padding: 3rem;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+            position: relative;
+        }
+
+        .form-row-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; margin-bottom: 1.5rem; }
+        .input-group-stack { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1.5rem; }
+        .input-group-stack label { font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-muted); }
+
+        .cinematic-input, .cinematic-textarea {
+            background: var(--input-bg);
+            border: 1px solid rgba(212, 175, 55, 0.06);
+            border-radius: 6px;
+            padding: 1rem 1.2rem;
+            color: var(--text-main);
+            font-size: 0.95rem;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            outline: none;
+            width: 100%;
+        }
+
+        .cinematic-input:focus, .cinematic-textarea:focus {
+            border-color: var(--accent-glow);
+            background: #151410;
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.1);
+        }
+
+        .cinematic-textarea { resize: none; min-height: 140px; }
+
+        .btn-submit-form {
+            background: var(--accent-glow);
+            color: var(--bg-deep);
+            border: none;
+            padding: 1.1rem;
+            width: 100%;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(212, 175, 55, 0.2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-submit-form:hover {
+            background: #C5A028;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(212, 175, 55, 0.4);
+        }
+
+        footer {
+            background: #020201;
+            padding: 4rem 8% 3rem 8%;
+            text-align: center;
+            border-top: 1px solid rgba(212, 175, 55, 0.03);
+        }
+
+        .legal-tag { font-size: 0.8rem; color: var(--text-muted); opacity: 0.4; letter-spacing: 1px; }
+
+        /* ── SCROLL REVEAL ── */
+        .sr { opacity: 0; transform: translateY(36px); transition: opacity 0.85s cubic-bezier(0.16,1,0.3,1), transform 0.85s cubic-bezier(0.16,1,0.3,1); }
+        .sr.visible { opacity: 1; transform: translateY(0); }
+        .sr-left { opacity: 0; transform: translateX(-36px); transition: opacity 0.85s cubic-bezier(0.16,1,0.3,1), transform 0.85s cubic-bezier(0.16,1,0.3,1); }
+        .sr-left.visible { opacity: 1; transform: translateX(0); }
+        .sr-right { opacity: 0; transform: translateX(36px); transition: opacity 0.85s cubic-bezier(0.16,1,0.3,1), transform 0.85s cubic-bezier(0.16,1,0.3,1); }
+        .sr-right.visible { opacity: 1; transform: translateX(0); }
+
+        /* ── TOAST NOTIFICATION ── */
+        .toast {
+            position: fixed; bottom: 2rem; right: 2rem; z-index: 9999;
+            background: #0e0e0a; border: 1px solid rgba(212,175,55,0.35);
+            border-radius: 10px; padding: 1.2rem 1.8rem;
+            display: flex; align-items: center; gap: 1rem;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6), 0 0 30px rgba(212,175,55,0.08);
+            transform: translateY(120%); opacity: 0;
+            transition: transform 0.5s cubic-bezier(0.16,1,0.3,1), opacity 0.4s ease;
+            max-width: 380px;
+        }
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .toast-icon { width: 36px; height: 36px; border-radius: 50%; background: rgba(212,175,55,0.1); border: 1px solid rgba(212,175,55,0.3); display:flex; align-items:center; justify-content:center; color: var(--accent-glow); flex-shrink:0; }
+        .toast-msg { font-size: 0.9rem; line-height: 1.4; }
+        .toast-msg strong { display:block; color: var(--text-main); margin-bottom:0.15rem; font-size:0.95rem; }
+        .toast-msg span { color: var(--text-muted); font-size: 0.82rem; }
+
+        /* ── MOBILE NAV ── */
+        .hamburger { display: none; flex-direction: column; gap: 5px; background: none; border: none; padding: 6px; }
+        .hamburger span { display: block; width: 22px; height: 1.5px; background: var(--text-muted); transition: all 0.3s ease; }
+        .hamburger.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); background: var(--accent-glow); }
+        .hamburger.open span:nth-child(2) { opacity: 0; }
+        .hamburger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); background: var(--accent-glow); }
+
+        /* ── IMAGE PLACEHOLDER (for broken/missing images) ── */
+        .img-placeholder {
+            width: 100%; height: 100%;
+            background: linear-gradient(135deg, #0d0d0b 0%, #141410 50%, #0a0a08 100%);
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+            color: rgba(212,175,55,0.25); font-size: 0.75rem; letter-spacing: 2px; text-transform: uppercase;
+            border: 1px dashed rgba(212,175,55,0.1);
+        }
+        .img-placeholder svg { opacity: 0.2; }
+
+        /* ── SECTION COUNTER BADGE ── */
+        .vault-count-badge {
+            display: inline-flex; align-items: center; gap: 8px;
+            font-size: 0.72rem; font-weight: 700; letter-spacing: 2px;
+            text-transform: uppercase; color: var(--accent-glow);
+            background: rgba(212,175,55,0.04); border: 1px solid rgba(212,175,55,0.12);
+            border-radius: 30px; padding: 0.3rem 0.9rem; margin-bottom: 0.6rem;
+        }
+
+        /* ── SKILL BAR SECTION ── */
+        .skills-section { padding: 6rem 0; border-top: 1px solid rgba(212,175,55,0.05); }
+        .skills-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem 4rem; margin-top: 2rem; }
+        .skill-row { display: flex; flex-direction: column; gap: 6px; }
+        .skill-header { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--text-muted); }
+        .skill-header span:last-child { color: var(--accent-glow); }
+        .skill-bar-bg { height: 3px; background: rgba(212,175,55,0.06); border-radius: 2px; overflow: hidden; }
+        .skill-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent-glow), var(--accent-amber)); border-radius: 2px; width: 0%; transition: width 1.2s cubic-bezier(0.16,1,0.3,1); }
+
+        /* ── RESPONSIVE BREAKPOINTS ──*/
+        /* Responsive Breakpoints */
+        @media (max-width: 1200px) {
+            .master-arrow.arrow-left { left: 10px; background: rgba(10,10,8,0.9); }
+            .master-arrow.arrow-right { right: 10px; background: rgba(10,10,8,0.9); }
+        }
+        @media (max-width: 1024px) {
+            h1 { font-size: 2.8rem; }
+            .showcase-desc-area, .contact-section-split, .form-row-grid { grid-template-columns: 1fr; }
+            .media-container { aspect-ratio: 16/9; }
+            .cinematic-form-box { padding: 2rem; }
+            .hero-render-frame { height: 40vh; }
+            .master-image-viewport { height: 320px; }
+            .master-description-deck { padding: 2rem; }
+            .skills-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 768px) {
+            nav { padding: 1.2rem 6%; }
+            .nav-links { display: none; flex-direction: column; position: absolute; top: 100%; left: 0; right: 0; background: rgba(5,5,3,0.97); backdrop-filter: blur(20px); padding: 1.5rem 6%; gap: 1.2rem; border-bottom: 1px solid rgba(212,175,55,0.08); }
+            .nav-links.open { display: flex; }
+            .hamburger { display: flex; }
+            h1 { font-size: 2.2rem; }
+            header { padding: 7rem 6% 3rem; }
+            main { padding: 0 6%; }
+            .cta-group { flex-direction: column; align-items: center; }
+            .btn-primary, .btn-secondary { width: 100%; text-align: center; }
+            .software-strip { justify-content: center; font-size: 0.72rem; }
+            .master-image-viewport { height: 240px; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="space-canvas"></canvas>
+    <div class="mouse-spotlight"></div>
+
+    <div id="custom-cursor-pointer"></div>
+    <div id="custom-cursor-orbit"><div id="custom-cursor-planet"></div></div>
+
+    <nav>
+        <div class="logo">Mohit Visuals</div>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="#featured">Short Film</a></li>
+            <li><a href="#automotive-vault">Automotive</a></li>
+            <li><a href="#product-vault">Product & Tech</a></li>
+            <li><a href="#character-vault">Characters</a></li>
+            <li><a href="#skills">Skills</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+        <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+            <span></span><span></span><span></span>
+        </button>
+    </nav>
+
+    <header>
+        <div class="hero-content">
+            <h1>Creating High-Fidelity <span>3D Assets.</span></h1>
+            <p class="hero-p">Versatile 3D artist specializing in automotive cinematic environments, consumer product renders, and stylized characters. Merging technical topology optimization with stunning PBR surface texturing.</p>
+            <div class="cta-group">
+                <a href="https://drive.google.com/drive/folders/1TPBvdqLcozZansPuvo06eTd0AcYplrux?usp=sharing" target="_blank" class="btn-primary">Watch Showreel</a>
+                <a href="#automotive-vault" class="btn-secondary">Explore Vaults</a>
+            </div>
+        </div>
+        <div class="hero-render-frame">
+            <div class="img-placeholder" style="min-height:100%">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg>
+        <span>Upload Your Hero Image Here</span>
+        <span style="font-size:0.65rem;opacity:.5">Recommended: G-Wagon Studio Render</span>
+    </div>
+        </div>
+    </header>
+
+    <main>
+        <section id="featured">
+            <div class="section-header sr">
+                <span class="section-tag">Cinematic Project</span>
+                <h2 class="section-title">The Screen — Animated Short Film</h2>
+            </div>
+            <div class="showcase-video-wrapper">
+                <div class="media-container" id="video-stage" onclick="loadInlineVideo()">
+                    <div class="img-placeholder" style="min-height:100%">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><polygon points="23,7 16,12 23,17"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+        <span>The Screen — Film Still</span>
+        <span style="font-size:0.65rem;opacity:.5">Upload: Still_Shots.0041.jpg</span>
+    </div>
+                    <div class="play-btn-pulse">
+                        <i data-lucide="play" fill="currentColor" style="width:34px;height:34px;margin-left:4px;"></i>
+                    </div>
+                </div>
+                <div class="showcase-desc-area sr">
+                    <div class="showcase-meta">
+                        <h4>ZICA Institute</h4>
+                        <span>3D Short Film Pipeline</span>
+                    </div>
+                    <div class="showcase-text-content">
+                        A continuous collaborative 3D short film analyzing digital distractions. Executed comprehensive character rigging parameters, environment staging layouts, organic asset texturing, and final cinematic lighting logic inside Unreal Engine.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="automotive-vault">
+            <div class="section-header sr">
+                <span class="section-tag">Vault 01</span>
+                <h2 class="section-title">Automotive Visualization</h2>
+            </div>
+
+            <div class="master-carousel-container">
+                <div class="master-arrow arrow-left" onclick="pivotMasterCarousel('automotive-track', -1)"><i data-lucide="chevron-left" style="width:24px;height:24px;"></i></div>
+                <div class="master-arrow arrow-right" onclick="pivotMasterCarousel('automotive-track', 1)"><i data-lucide="chevron-right" style="width:24px;height:24px;"></i></div>
+                
+                <div class="master-carousel-viewport">
+                    <div class="master-carousel-track" id="automotive-track" data-index="0" data-max="4">
+                        
+                        <div class="master-slide-card">
+                            <div class="master-image-viewport">
+                                <div class="img-placeholder" style="width:100%;height:100%;min-height:320px">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg>
+        <span>Gwagon Profile</span>
+        <span style="font-size:0.62rem;opacity:.4">Upload your render image</span>
+    </div>
+                                <div class="topo-mesh-overlay"><div class="img-placeholder" style="width:100%;height:100%;min-height:320px">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg>
+        <span>3D Render</span>
+        <span style="font-size:0.62rem;opacity:.4">Upload your render image</span>
+    </div></div>
+                            </div>
+                            <div class="master-description-deck">
+                                <h3>Mercedes G-Wagon Series Study</h3>
+                                <p>Monochrome studio setup testing technical topology execution, clean specular highlight falloffs, panel integration tolerances, and luxury chassis rim profiles.</p>
+                                <div class="badge-container">
+                                    <span class="tech-badge">Studio Rigging</span>
+                                    <span class="tech-badge">Hard-Surface Modeling</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="master-slide-card">
+                            <div class="master-image-viewport">
+                                <div class="img-placeholder" style="width:100%;height:100%;min-height:320px">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg>
+        <span>BMW M5 Container Still</span>
+        <span style="font-size:0.62rem;opacity:.4">Upload your render image</span>
+    </div>
+                                <div class="topo-mesh-overlay"><div class="img-placeholder" style="width:100%;height:100%;min-height:320px">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg>
+        <span>3D Render</span>
+        <span style="font-size:0.62rem;opacity:.4">Upload your render image</span>
+    </div></div>
+                            </div>
+                            <div class="master-description-deck">
+                                <h3>BMW M5 — Cargo Terminal Environment</h3>
+                                <p>Staging a matte black sedan inside gritty cargo environments. Deep exploration of custom weathering nodes, industrial texturing setups, and ambient occlusion controls.</p>
+                                <div class="badge-container">
+                                    <span class="tech-badge">Industrial Composition</span>
+                                    <span class="tech-badge">PBR Weathering</span>
+                                    <span class="tech-badge">Unreal Engine</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="master-slide-card">
+                            <div class="master-image-viewport">
+                                <div class="img-placeholder" style="width:100%;height:100%;min-height:320px">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg>
+        <span>Lykan Underpass</span>
+        <span style="font-size:0.62rem;opacity:.4">Upload your render image</span>
+    </div>
+                                <div class="topo-mesh-overlay"><div class="img-placeholder" style="width:100%;height:100%;min-height:320px">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg>
+        <span>3D Render</span>
+        <span style="font-size:0.62rem;opacity:.4">Upload your render image</span>
+    </div></div>
+                            </div>
+                            <div class="master-description-deck">
+                                <h3>Lykan Hypersport — Brutalist Underpass</h3>
+                                <p>Cinematic layout mapping sharp hypercar contours beneath brutalist concrete architecture blocks. Heavy focus on dynamic shadow casting and raytraced reflections.</p>
+                                <div class="badge-container">
+                                    <span class="tech-badge">Brutalist Environment</span>
+                                    <span class="tech-badge">Raytraced Lighting</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="master-slide-card">
+                            <div class="master-image-viewport">
+                                <div class="img-placeholder" style="width:100%;height:100%;min-height:320px">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg>
+        <span>Porsche Jet Composite</span>
+        <span style="font-size:0.62rem;opacity:.4">Upload your render image</span>
+    </div>
+                                <div class="topo-mesh-overlay"><div class="img-placeholder" style="width:100%;height:100%;min-height:320px">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg>
+        <span>3D Render</span>
+        <span style="font-size:0.62rem;opacity:.4">Upload your render image</span>
+    </div></div>
+                            </div>
+                            <div class="master-description-deck">
+                                <h3>Porsche 911 — Airborne Flight Composite</h3>
+                                <p>High-contrast, surreal cinematic staging matching a floating sports car against an atmospheric jet silhouette backdrop layout.</p>
+                                <div class="badge-container">
+                                    <span class="tech-badge">Cinematic Compositing</span>
+                                    <span class="tech-badge">Low-Key Lighting</span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="product-vault">
+            <div class="section-header sr">
+                <span class="section-tag">Vault 02</span>
+                <h2 class="section-title">Product & Technology Visualization</h2>
+            </div>
+
+            <div class="master-carousel-container">
+                <div class="master-arrow arrow-left" onclick="pivotMasterCarousel('product-track', -1)"><i data-lucide="chevron-left" style="width:24px;height:24px;"></i></div>
+                <div class="master-arrow arrow-right" onclick="pivotMasterCarousel('product-track', 1)"><i data-lucide="chevron-right" style="width:24px;height:24px;"></i></div>
+                
+                <div class="master-carousel-viewport">
+                    <div class="master-carousel-track" id="product-track" data-index="0" data-max="2">
+                        
+                        <div class="master-slide-card">
+                            <div class="master-image-viewport">
+                                <div class="img-placeholder" style="width:100%;height:100%;min-height:320px">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg>
+        <span>iPhone Hardware Back</span>
+        <span style="font-size:0.62rem;opacity:.4">Upload your render image</span>
+    </div>
+                                <div class="topo-mesh-overlay"><div class="img-placeholder" style="width:100%;height:100%;min-height:320px">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg>
+        <span>3D Render</span>
+        <span style="font-size:0.62rem;opacity:.4">Upload your render image</span>
+    </div></div>
+                            </div>
+                            <div class="master-description-deck">
+                                <h3>iPhone Consumer Tech Studio Profile</h3>
+                                <p>Industrial product presentation showcasing micro-tolerances across anodized finishes, camera lens rings, port alignments, and glass shading maps.</p>
+                                <div class="badge-container">
+                                    <span class="tech-badge">CAD Topology</span>
+                                    <span class="tech-badge">Anodized Material Node</span>
+                                    <span class="tech-badge">Macro Accuracy</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="master-slide-card">
+                            <div class="master-image-viewport">
+                                <div class="img-placeholder" style="width:100%;height:100%;min-height:320px">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg>
+        <span>Chandelier Lamp Render</span>
+        <span style="font-size:0.62rem;opacity:.4">Upload your render image</span>
+    </div>
+                                <div class="topo-mesh-overlay"><div class="img-placeholder" style="width:100%;height:100%;min-height:320px">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg>
+        <span>3D Render</span>
+        <span style="font-size:0.62rem;opacity:.4">Upload your render image</span>
+    </div></div>
+                            </div>
+                            <div class="master-description-deck">
+                                <h3>Intricate Patterned Luminaire Design</h3>
+                                <p>Advanced hard-surface asset modeling mapping interlocking curved patterns. Complete evaluation of light emission nodes and internal reflections.</p>
+                                <div class="badge-container">
+                                    <span class="tech-badge">Luminaire Design</span>
+                                    <span class="tech-badge">Glow Emission Shading</span>
+                                    <span class="tech-badge">Maya Modeling</span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="character-vault">
+            <div class="section-header sr">
+                <span class="section-tag">Vault 03</span>
+                <h2 class="section-title">Character & Stylized Art Pipelines</h2>
+            </div>
+
+            <div class="master-carousel-container">
+                <div class="master-arrow arrow-left" onclick="pivotMasterCarousel('character-track', -1)"><i data-lucide="chevron-left" style="width:24px;height:24px;"></i></div>
+                <div class="master-arrow arrow-right" onclick="pivotMasterCarousel('character-track', 1)"><i data-lucide="chevron-right" style="width:24px;height:24px;"></i></div>
+                
+                <div class="master-carousel-viewport">
+                    <div class="master-carousel-track" id="character-track" data-index="0" data-max="3">
+                        
+                        <div class="master-slide-card">
+                            <div class="master-image-viewport">
+                                <div class="img-placeholder" style="width:100%;height:100%;min-height:320px">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg>
+        <span>Sci-Fi Mecha Suit</span>
+        <span style="font-size:0.62rem;opacity:.4">Upload your render image</span>
+    </div>
+                                <div class="topo-mesh-overlay"><div class="img-placeholder" style="width:100%;height:100%;min-height:320px">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg>
+        <span>3D Render</span>
+        <span style="font-size:0.62rem;opacity:.4">Upload your render image</span>
+    </div></div>
+                            </div>
+                            <div class="master-description-deck">
+                                <h3>Exoskeleton Combat Mecha Rig</h3>
+                                <p>Complex hard-surface character assembly incorporating interlocking armor segments, metallic texture sets, and animation-ready skeletal rigs.</p>
+                                <div class="badge-container">
+                                    <span class="tech-badge">Mecha Architecture</span>
+                                    <span class="tech-badge">Deformation Control</span>
+                                    <span class="tech-badge">Maya Rigging</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="master-slide-card">
+                            <div class="master-image-viewport">
+                                <div class="img-placeholder" style="width:100%;height:100%;min-height:320px">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg>
+        <span>Stylized Room Interior</span>
+        <span style="font-size:0.62rem;opacity:.4">Upload your render image</span>
+    </div>
+                                <div class="topo-mesh-overlay"><div class="img-placeholder" style="width:100%;height:100%;min-height:320px">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg>
+        <span>3D Render</span>
+        <span style="font-size:0.62rem;opacity:.4">Upload your render image</span>
+    </div></div>
+                            </div>
+                            <div class="master-description-deck">
+                                <h3>Narrative Interior Environment — Bedroom</h3>
+                                <p>Comprehensive set dressing study mapping neon lights, custom furniture weights, props, and ambient light layouts for rich visual storytelling.</p>
+                                <div class="badge-container">
+                                    <span class="tech-badge">Set Dressing</span>
+                                    <span class="tech-badge">Real-Time Lighting</span>
+                                    <span class="tech-badge">Color Harmony</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="master-slide-card">
+                            <div class="master-image-viewport">
+                                <div class="img-placeholder" style="width:100%;height:100%;min-height:320px">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg>
+        <span>Infographic Corporate Character</span>
+        <span style="font-size:0.62rem;opacity:.4">Upload your render image</span>
+    </div>
+                                <div class="topo-mesh-overlay"><div class="img-placeholder" style="width:100%;height:100%;min-height:320px">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg>
+        <span>3D Render</span>
+        <span style="font-size:0.62rem;opacity:.4">Upload your render image</span>
+    </div></div>
+                            </div>
+                            <div class="master-description-deck">
+                                <h3>Low-Poly Optimized Infographic Humanoids</h3>
+                                <p>Sculpting highly optimized stylized character models configured with clean edge loops, custom deformations, and quick execution tracks for vector infographics.</p>
+                                <div class="badge-container">
+                                    <span class="tech-badge">Stylized Modeling</span>
+                                    <span class="tech-badge">Topology Optimization</span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="software-strip sr">
+                <span>AUTODESK MAYA</span>
+                <span>UNREAL ENGINE</span>
+                <span>SUBSTANCE PAINTER</span>
+                <span>ADOBE AFTER EFFECTS</span>
+                <span>PREMIERE PRO</span>
+            </div>
+        </section>
+
+        <!-- ── SKILLS SECTION ── -->
+        <section id="skills" class="skills-section">
+            <div class="section-header sr">
+                <span class="section-tag">Pipeline Proficiency</span>
+                <h2 class="section-title">Core Skill Stack</h2>
+            </div>
+            <div class="skills-grid">
+                <div class="skill-row sr"><div class="skill-header"><span>3D Modeling</span><span>92%</span></div><div class="skill-bar-bg"><div class="skill-bar-fill" data-width="92"></div></div></div>
+                <div class="skill-row sr"><div class="skill-header"><span>Rigging</span><span>85%</span></div><div class="skill-bar-bg"><div class="skill-bar-fill" data-width="85"></div></div></div>
+                <div class="skill-row sr"><div class="skill-header"><span>Texturing (Substance)</span><span>88%</span></div><div class="skill-bar-bg"><div class="skill-bar-fill" data-width="88"></div></div></div>
+                <div class="skill-row sr"><div class="skill-header"><span>Unreal Engine</span><span>80%</span></div><div class="skill-bar-bg"><div class="skill-bar-fill" data-width="80"></div></div></div>
+                <div class="skill-row sr"><div class="skill-header"><span>Lighting & Rendering</span><span>87%</span></div><div class="skill-bar-bg"><div class="skill-bar-fill" data-width="87"></div></div></div>
+                <div class="skill-row sr"><div class="skill-header"><span>After Effects / Premiere</span><span>75%</span></div><div class="skill-bar-bg"><div class="skill-bar-fill" data-width="75"></div></div></div>
+            </div>
+        </section>
+
+        <section id="contact">
+            <div class="section-header sr">
+                <span class="section-tag">Commence Production</span>
+                <h2 class="section-title">Initiate A Project</h2>
+            </div>
+
+            <div class="contact-section-split">
+                <div class="contact-info-panel sr-left">
+                    <p class="contact-brief-p">
+                        Whether you are a creative director seeking a versatile pipeline partner, a digital brand requiring high-end asset visualization, or an independent team crafting animated narratives—let's build your vision from geometry up to final engine renders.
+                    </p>
+
+                    <a href="mailto:Mohitmuwel.prof@gmail.com" class="studio-card-link">
+                        <div class="studio-icon-circle"><i data-lucide="mail" style="width:20px;height:20px;"></i></div>
+                        <div>
+                            <span class="studio-label">Secure Studio Email</span>
+                            <span class="studio-detail-val">Mohitmuwel.prof@gmail.com</span>
+                        </div>
+                    </a>
+
+                    <a href="tel:+919340901900" class="studio-card-link">
+                        <div class="studio-icon-circle"><i data-lucide="phone" style="width:20px;height:20px;"></i></div>
+                        <div>
+                            <span class="studio-label">Direct Communication</span>
+                            <span class="studio-detail-val">+91-9340901900</span>
+                        </div>
+                    </a>
+
+                    <a href="https://www.linkedin.com/in/mohitmuwel" target="_blank" class="studio-card-link">
+                        <div class="studio-icon-circle"><i data-lucide="linkedin" style="width:20px;height:20px;"></i></div>
+                        <div>
+                            <span class="studio-label">Professional Portfolio Network</span>
+                            <span class="studio-detail-val">linkedin.com/in/mohitmuwel</span>
+                        </div>
+                    </a>
+
+                    <div class="studio-card-link" style="cursor: default;">
+                        <div class="studio-icon-circle"><i data-lucide="map-pin" style="width:20px;height:20px;"></i></div>
+                        <div>
+                            <span class="studio-label">Studio Base</span>
+                            <span class="studio-detail-val">Indore, India</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="cinematic-form-box sr-right">
+                    <form id="studio-contact-form" onsubmit="handleFormSubmission(event)">
+                        <div class="form-row-grid">
+                            <div class="input-group-stack">
+                                <label for="client-name">Your Identity / Company</label>
+                                <input type="text" id="client-name" class="cinematic-input" placeholder="e.g., Alexander Vance" required>
+                            </div>
+                            <div class="input-group-stack">
+                                <label for="client-email">Return Email Parameter</label>
+                                <input type="email" id="client-email" class="cinematic-input" placeholder="name@studio.com" required>
+                            </div>
+                        </div>
+
+                        <div class="input-group-stack">
+                            <label for="project-focus">Pipeline Requirement Focus</label>
+                            <input type="text" id="project-focus" class="cinematic-input" placeholder="e.g., Automotive Cinematic, Stylized Character Rigging" required>
+                        </div>
+
+                        <div class="input-group-stack">
+                            <label for="project-details">Brief Project Overview Blueprint</label>
+                            <textarea id="project-details" class="cinematic-textarea" placeholder="Detail the technical specifications, scope, timelines, or texture aesthetics required for your pipeline..." required></textarea>
+                        </div>
+
+                        <button type="submit" class="btn-submit-form">
+                            <span>Transmit Transmission</span>
+                            <i data-lucide="send" style="width:16px;height:16px;"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p class="legal-tag">&copy; 2026 Mohit Visuals. High-fidelity rendering performance.</p>
+    </footer>
+
+    <script>
+        /* ── 1. LUCIDE ICONS INIT (was missing — now fixed) ── */
+        lucide.createIcons();
+
+        /* ── 2. CUSTOM CURSOR with smooth lerp follow ── */
+        const pointer = document.getElementById('custom-cursor-pointer');
+        const orbit   = document.getElementById('custom-cursor-orbit');
+        let mx = 0, my = 0, ox = 0, oy = 0;
+
+        window.addEventListener('mousemove', (e) => {
+            document.documentElement.style.setProperty('--mouse-x', `${e.clientX}px`);
+            document.documentElement.style.setProperty('--mouse-y', `${e.clientY}px`);
+            mx = e.clientX;
+            my = e.clientY;
+            pointer.style.left = `${e.clientX}px`;
+            pointer.style.top  = `${e.clientY}px`;
+        });
+
+        (function lerpOrbit() {
+            ox += (mx - ox) * 0.11;
+            oy += (my - oy) * 0.11;
+            orbit.style.left = `${ox - 12}px`;
+            orbit.style.top  = `${oy - 5}px`;
+            requestAnimationFrame(lerpOrbit);
+        })();
+
+        /* ── 3. HAMBURGER MOBILE NAV ── */
+        const hamburger = document.getElementById('hamburger');
+        const navLinks  = document.getElementById('navLinks');
+        hamburger.addEventListener('click', () => {
+            hamburger.classList.toggle('open');
+            navLinks.classList.toggle('open');
+        });
+        navLinks.querySelectorAll('a').forEach(a => {
+            a.addEventListener('click', () => {
+                hamburger.classList.remove('open');
+                navLinks.classList.remove('open');
+            });
+        });
+
+        /* ── 4. COSMIC SPACE FIELD CANVAS ── */
+        const canvas = document.getElementById('space-canvas');
+        const ctx = canvas.getContext('2d');
+        let starsArray = [], nebulaArray = [], shootingStar = null;
+
+        function resizeCanvas() {
+            canvas.width  = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class CosmicStar {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 1.2 + 0.2;
+                this.twinkleSpeed = Math.random() * 0.02 + 0.005;
+                this.opacity = Math.random();
+                this.factor = 1;
+            }
+            update() {
+                this.opacity += this.twinkleSpeed * this.factor;
+                if (this.opacity > 1 || this.opacity < 0.1) this.factor *= -1;
+            }
+            draw() {
+                ctx.fillStyle = `rgba(255, 254, 245, ${this.opacity})`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        class NebulaFlare {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.radius = Math.random() * 120 + 60;
+                this.opacity = Math.random() * 0.02 + 0.01;
+                this.driftX = Math.random() * 0.05 - 0.025;
+            }
+            update() {
+                this.x += this.driftX;
+                if (this.x < -this.radius) this.x = canvas.width + this.radius;
+                if (this.x > canvas.width + this.radius) this.x = -this.radius;
+            }
+            draw() {
+                let gradient = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.radius);
+                gradient.addColorStop(0, `rgba(212, 175, 55, ${this.opacity})`);
+                gradient.addColorStop(1, 'transparent');
+                ctx.fillStyle = gradient;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        class ShootingStar {
+            constructor() { this.reset(); }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = 0;
+                this.length = Math.random() * 80 + 40;
+                this.speed = Math.random() * 12 + 6;
+                this.active = false;
+                this.countdown = Math.random() * 400 + 100;
+            }
+            update() {
+                if (!this.active) {
+                    this.countdown--;
+                    if (this.countdown <= 0) this.active = true;
+                } else {
+                    this.x -= this.speed;
+                    this.y += this.speed * 0.5;
+                    if (this.x < -this.length || this.y > canvas.height + this.length) this.reset();
+                }
+            }
+            draw() {
+                if (!this.active) return;
+                let grad = ctx.createLinearGradient(this.x, this.y, this.x + this.length, this.y - (this.length * 0.5));
+                grad.addColorStop(0, 'rgba(255, 235, 160, 1)');
+                grad.addColorStop(1, 'transparent');
+                ctx.strokeStyle = grad;
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(this.x, this.y);
+                ctx.lineTo(this.x + this.length, this.y - (this.length * 0.5));
+                ctx.stroke();
+            }
+        }
+
+        function initSpaceField() {
+            starsArray = []; nebulaArray = [];
+            for (let i = 0; i < 120; i++) starsArray.push(new CosmicStar());
+            for (let i = 0; i < 4; i++) nebulaArray.push(new NebulaFlare());
+            shootingStar = new ShootingStar();
+        }
+
+        function animateSpaceField() {
+            ctx.fillStyle = '#030302';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < nebulaArray.length; i++) { nebulaArray[i].update(); nebulaArray[i].draw(); }
+            for (let i = 0; i < starsArray.length; i++) { starsArray[i].update(); starsArray[i].draw(); }
+            shootingStar.update(); shootingStar.draw();
+            requestAnimationFrame(animateSpaceField);
+        }
+        initSpaceField(); animateSpaceField();
+
+        /* ── 5. VIDEO LOADER ── */
+        function loadInlineVideo() {
+            const container = document.getElementById('video-stage');
+            container.innerHTML = `<iframe src="https://www.youtube.com/embed/jQKrZDridqc?autoplay=1&rel=0&modestbranding=1" title="The Screen - Animation Short film" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+            container.onclick = null;
+        }
+
+        /* ── 6. CAROUSEL CONTROLLER ── */
+        function pivotMasterCarousel(trackId, direction) {
+            const sliderTrack = document.getElementById(trackId);
+            const maxSlidesCount = parseInt(sliderTrack.getAttribute('data-max'), 10);
+            let currentIndex = parseInt(sliderTrack.getAttribute('data-index'), 10);
+            currentIndex += direction;
+            if (currentIndex >= maxSlidesCount) currentIndex = 0;
+            else if (currentIndex < 0) currentIndex = maxSlidesCount - 1;
+            sliderTrack.setAttribute('data-index', currentIndex);
+            sliderTrack.style.transform = `translateX(-${currentIndex * 100}%)`;
+        }
+
+        /* ── 7. TOAST NOTIFICATION (replaces alert) ── */
+        function showToast(title, sub) {
+            lucide.createIcons(); // re-init icons after dynamic content
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-title').textContent = title;
+            document.getElementById('toast-sub').textContent = sub;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 4500);
+        }
+
+        /* ── 8. FORM SUBMISSION (no more alert) ── */
+        function handleFormSubmission(event) {
+            event.preventDefault();
+            const nameValue = document.getElementById('client-name').value;
+            const submitBtn = event.target.querySelector('.btn-submit-form');
+            submitBtn.innerHTML = `<span>Transmitting...</span>`;
+            submitBtn.disabled = true;
+
+            setTimeout(() => {
+                document.getElementById('studio-contact-form').reset();
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = `<span>Transmit Transmission</span><i data-lucide="send" style="width:16px;height:16px;"></i>`;
+                lucide.createIcons();
+                showToast(`Received, ${nameValue}!`, 'Your project details have been sent. Mohit will be in touch shortly.');
+            }, 1200);
+        }
+
+        /* ── 9. SCROLL REVEAL (IntersectionObserver) ── */
+        const srObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry, i) => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => entry.target.classList.add('visible'), i * 80);
+                    srObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.sr, .sr-left, .sr-right').forEach(el => srObserver.observe(el));
+
+        /* ── 10. SKILL BARS animation on scroll ── */
+        const barObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.querySelectorAll('.skill-bar-fill').forEach(bar => {
+                        const w = bar.getAttribute('data-width');
+                        bar.style.width = w + '%';
+                    });
+                    barObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.3 });
+
+        const skillsSection = document.getElementById('skills');
+        if (skillsSection) barObserver.observe(skillsSection);
+
+        /* ── 11. NAV scroll background intensify ── */
+        window.addEventListener('scroll', () => {
+            const nav = document.querySelector('nav');
+            if (window.scrollY > 60) {
+                nav.style.background = 'rgba(5,5,3,0.97)';
+                nav.style.borderBottomColor = 'rgba(212,175,55,0.1)';
+            } else {
+                nav.style.background = 'rgba(5,5,3,0.75)';
+                nav.style.borderBottomColor = 'rgba(212,175,55,0.06)';
+            }
+        });
+    </script>
+    <!-- Toast notification -->
+    <div class="toast" id="toast">
+        <div class="toast-icon"><i data-lucide="check" style="width:18px;height:18px;"></i></div>
+        <div class="toast-msg">
+            <strong id="toast-title">Transmission Broadcasted</strong>
+            <span id="toast-sub">Your message has been sent. Mohit will be in touch shortly.</span>
+        </div>
+    </div>
+
+</body>
+</html>
